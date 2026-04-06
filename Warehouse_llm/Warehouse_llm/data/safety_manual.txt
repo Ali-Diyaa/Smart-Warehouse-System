@@ -1,0 +1,78 @@
+WAREHOUSE SAFETY MANUAL - COSMETICS & PERSONAL CARE
+
+SECTION 1: STORAGE REQUIREMENTS
+
+1.1 Temperature Control
+- Skincare products with active ingredients (Vitamin C, Retinol, AHAs): Store at 15-25°C
+- Products containing natural oils: Store in cool, dark places (below 20°C)
+- Bath bombs and products with citric acid: Must be stored in DRY areas, humidity below 50%
+
+1.2 Light Exposure
+- Products in dark glass bottles (serums, essential oils): Keep away from direct sunlight
+- Products with colorants (lipstick, mascara): Store upright, away from light sources
+- Any product with vitamin derivatives: Prefer opaque packaging
+
+1.3 Humidity Requirements
+- Powder-based products (bath bombs, pressed powders): Maximum 40% humidity
+- Cream-based products: Can tolerate up to 60% humidity
+- Always ensure proper ventilation in storage areas
+
+SECTION 2: PRODUCT COMPATIBILITY
+
+2.1 Incompatible Product Pairs (Must Keep Separate)
+- Bath Bombs + Perfumes: Fragrance contamination risk
+- Activated Charcoal Products + Colored Cosmetics: Staining risk
+- Oil-based products + Water-based products: Cross-contamination
+- Essential Oils + Vitamin C products: Chemical reaction risk
+
+2.2 Recommended Adjacent Storage
+- Soaps with similar fragrance families can be stored together
+- Same brand products can share shelving for easy inventory
+- Products with complementary ingredients (moisturizer + sunscreen) can be adjacent
+
+2.3 Aisle Organization by Category
+- Aisle 1: Soaps, Shampoos, Bodywashes (Water-based personal care)
+- Aisle 2: Makeup (Lipsticks, Mascaras, Eyeshadows)
+- Aisle 3: Skincare (Serums, Creams, Sunscreens)
+- Aisle 4: Bath products, Body lotions
+
+SECTION 3: EXPIRY MANAGEMENT
+
+3.1 Expiry Categories
+- Critical (1-3 months): Immediate action required - discount or dispose
+- Warning (3-6 months): Plan promotional activities
+- Normal (6+ months): Standard inventory management
+
+3.2 Disposal Guidelines
+- Expired skincare with active ingredients: Never donate, dispose as hazardous
+- Natural soap products: Can be recycled if unopened
+- Sealed makeup: Check local regulations for cosmetic disposal
+
+SECTION 4: SAFETY PROTOCOLS
+
+4.1 Chemical Storage
+- Keep all products in original packaging
+- Ensure MSDS sheets are available for products with strong chemicals
+- Store flammable products (aerosols, alcohol-based) away from heat sources
+
+4.2 First Aid
+- Eye contact with cosmetic: Rinse immediately with water for 15 minutes
+- Skin irritation: Remove product, wash with mild soap, seek medical if persists
+- Ingestion: Do NOT induce vomiting, call poison control immediately
+
+SECTION 5: INVENTORY BEST PRACTICES
+
+5.1 FIFO (First In, First Out)
+- Place newer stock behind older stock
+- Rotate stock monthly
+- Mark received dates clearly
+
+5.2 Reorder Levels
+- Calculate based on monthly average sales
+- Account for seasonal variations
+- Maintain 2-week safety stock buffer
+
+5.3 Stock Taking Schedule
+- Full inventory: Quarterly
+- Spot checks: Weekly
+- Expiry audits: Monthly

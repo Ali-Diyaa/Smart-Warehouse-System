@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مساعد المستودع الذكي</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1e293b;
+            --light: #f8fafc;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .chat-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header-left {
+            text-align: right;
+        }
+        
+        .header-right {
+            text-align: left;
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 0.85rem;
+            margin: 0;
+        }
+        
+        .role-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .role-badge.admin { background: rgba(239, 68, 68, 0.3); }
+        .role-badge.worker { background: rgba(59, 130, 246, 0.3); }
+        .role-badge.guest { background: rgba(107, 114, 128, 0.3); }
+        
+        .change-role-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            margin-top: 5px;
+        }
+        
+        .change-role-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .chat-messages {
+            height: 400px;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8fafc;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message.user {
+            text-align: left;
+        }
+        
+        .message.bot {
+            text-align: right;
+        }
+        
+        .message-content {
+            display: inline-block;
+            padding: 12px 18px;
+            border-radius: 15px;
+            max-width: 85%;
+            line-height: 1.6;
+        }
+        
+        .message.user .message-content {
+            background: var(--primary);
+            color: white;
+            border-bottom-right-radius: 3px;
+        }
+        
+        .message.bot .message-content {
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 3px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: right;
+        }
+        
+        .chat-input {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .input-group {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .chat-input input {
+            border: none;
+            padding: 15px 20px;
+            font-size: 1rem;
+        }
+        
+        .chat-input input:focus {
+            box-shadow: none;
+        }
+        
+        .btn-send {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border: none;
+            color: white;
+            padding: 12px 25px;
+            font-weight: 600;
+        }
+        
+        .btn-send:hover {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            color: white;
+        }
+        
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            padding: 20px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .tool-card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .tool-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-color: var(--primary);
+        }
+        
+        .tool-card.active {
+            border-color: var(--success);
+            background: #ecfdf5;
+        }
+        
+        .tool-card.restricted {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #f1f5f9;
+        }
+        
+        .tool-card.restricted:hover {
+            transform: none;
+            box-shadow: none;
+            border-color: transparent;
+        }
+        
+        .tool-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .tool-card h6 {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        
+        .tool-card small {
+            color: #64748b;
+            font-size: 0.75rem;
+        }
+        
+        .tool-card .restricted-label {
+            color: #ef4444;
+            font-size: 0.7rem;
+            margin-top: 5px;
+        }
+        
+        .typing-indicator {
+            display: flex;
+            gap: 5px;
+            padding: 15px;
+        }
+        
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #94a3b8;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+        
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+        }
+        
+        .status-connected { background: #dcfce7; color: #166534; }
+        .status-disconnected { background: #fee2e2; color: #991b1b; }
+        
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        
+        .quick-btn {
+            background: #e2e8f0;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .quick-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .message-content code {
+            background: #e2e8f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            direction: ltr;
+            display: inline-block;
+        }
+        
+        .message-content strong {
+            color: var(--primary);
+        }
+        
+        /* Role Selection Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+        }
+        
+        .modal-content h2 {
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+        
+        .modal-content p {
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+        
+        .role-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .role-option {
+            padding: 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: right;
+        }
+        
+        .role-option:hover {
+            border-color: var(--primary);
+            background: #f8fafc;
+        }
+        
+        .role-option.selected {
+            border-color: var(--primary);
+            background: #eef2ff;
+        }
+        
+        .role-option h4 {
+            margin: 0 0 5px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .role-option p {
+            margin: 0;
+            font-size: 0.85rem;
+        }
+        
+        .role-option .permissions {
+            margin-top: 10px;
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+        
+        .btn-continue {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 30px;
+            width: 100%;
+        }
+        
+        .btn-continue:hover {
+            background: var(--secondary);
+        }
+        
+        .btn-continue:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <!-- Role Selection Modal -->
+    <div class="modal-overlay" id="roleModal">
+        <div class="modal-content">
+            <h2><i class="bi bi-robot"></i> مساعد المستودع الذكي</h2>
+            <p>اختر دورك لبدء المحادثة</p>
+            
+            <div class="role-options">
+                <div class="role-option" data-role="admin" onclick="selectRole('admin')">
+                    <h4><i class="bi bi-shield-check" style="color: #ef4444;"></i> مدير (Admin)</h4>
+                    <p>صلاحيات كاملة - جميع الميزات متاحة</p>
+                    <div class="permissions">
+                        ✅ قراءة المخزون | ✅ تعديل | ✅ تنبيهات | ✅ توقعات الطلب | ✅ تقارير
+                    </div>
+                </div>
+                
+                <div class="role-option" data-role="worker" onclick="selectRole('worker')">
+                    <h4><i class="bi bi-person-badge" style="color: #3b82f6;"></i> عامل (Worker)</h4>
+                    <p>صلاحيات محدودة - قراءة وجرد وسلامة</p>
+                    <div class="permissions">
+                        ✅ قراءة المخزون | ❌ تعديل | ✅ تنبيهات | ❌ توقعات الطلب | ✅ سلامة
+                    </div>
+                </div>
+                
+                <div class="role-option" data-role="guest" onclick="selectRole('guest')">
+                    <h4><i class="bi bi-person" style="color: #6b7280;"></i> زائر (Guest)</h4>
+                    <p>قراءة فقط - عرض المنتجات والمعلومات</p>
+                    <div class="permissions">
+                        ✅ قراءة المخزون | ❌ تعديل | ❌ تنبيهات | ❌ توقعات الطلب | ❌ تقارير
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn-continue" id="continueBtn" onclick="startChat()" disabled>
+                <i class="bi bi-arrow-right"></i> ابدأ المحادثة
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Chat Interface -->
+    <div class="chat-container hidden" id="chatInterface">
+        <div class="main-card">
+            <div class="header">
+                <div class="header-left">
+                    <h1><i class="bi bi-robot"></i> مساعد المستودع الذكي</h1>
+                    <p>اسأل عن المخزون، الصلاحية، أو توافق التخزين</p>
+                    <span id="status" class="status-badge status-disconnected">
+                        <i class="bi bi-wifi-off"></i> غير متصل
+                    </span>
+                </div>
+                <div class="header-right">
+                    <div class="role-badge" id="roleBadge">
+                        <i class="bi bi-person"></i>
+                        <span id="roleName">Admin</span>
+                    </div>
+                    <button class="change-role-btn" onclick="showRoleModal()">
+                        <i class="bi bi-arrow-repeat"></i> تغيير الدور
+                    </button>
+                </div>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot">
+                    <div class="message-content">
+                        مرحباً! أنا مساعد المستودع الذكي 🏭
+                        <br><br>
+                        يمكنني مساعدتك في:
+                        <ul style="text-align: right; margin: 10px 0;">
+                            <li>البحث عن المنتجات</li>
+                            <li>متابعة الصلاحية</li>
+                            <li>توقعات إعادة الطلب</li>
+                            <li>فحص توافق التخزين</li>
+                        </ul>
+                        <small style="opacity: 0.8;">جرب الأزرار السريعة أدناه!</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tools-grid" id="toolsGrid">
+                <div class="tool-card" data-tool="stocktaking" onclick="useTool('stocktaking')">
+                    <div class="tool-icon">📦</div>
+                    <h6>جرد المخزون</h6>
+                    <small>عرض جميع المنتجات</small>
+                </div>
+                <div class="tool-card" data-tool="expiry" onclick="useTool('expiry')">
+                    <div class="tool-icon">⏰</div>
+                    <h6>تنبيه الصلاحية</h6>
+                    <small>منتجات قريبة الانتهاء</small>
+                </div>
+                <div class="tool-card" data-tool="reorder" onclick="useTool('reorder')">
+                    <div class="tool-icon">📝</div>
+                    <h6>توقع إعادة الطلب</h6>
+                    <small>منتجات تحتاج طلب</small>
+                    <div class="restricted-label"><i class="bi bi-lock"></i> للمدير فقط</div>
+                </div>
+                <div class="tool-card" data-tool="summary" onclick="useTool('summary')">
+                    <div class="tool-icon">📊</div>
+                    <h6>ملخص المخزون</h6>
+                    <small>إحصائيات عامة</small>
+                </div>
+            </div>
+            
+            <div class="chat-input">
+                <div class="input-group">
+                    <input type="text" id="messageInput" placeholder="اكتب سؤالك هنا..." class="form-control">
+                    <button class="btn btn-send" onclick="sendMessage()">
+                        <i class="bi bi-send"></i> إرسال
+                    </button>
+                </div>
+                <div class="quick-actions">
+                    <button class="quick-btn" onclick="useQuickAction('أريد جرد قسم مستحضرات التجميل')">جرد مستحضرات تجميل</button>
+                    <button class="quick-btn" onclick="useQuickAction('ما هي المنتجات قريبة الصلاحية؟')">منتجات قريبة الصلاحية</button>
+                    <button class="quick-btn" onclick="useQuickAction('هل يمكن تخزين صابون اللافندر مع الكريم المرطب؟')">فحص توافق التخزين</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000';
+        let isConnected = false;
+        let currentRole = 'guest';
+        let selectedRole = null;
+        
+        // Role permissions for UI
+        const rolePermissions = {
+            admin: {
+                stocktaking: true,
+                expiry: true,
+                reorder: true,
+                summary: true
+            },
+            worker: {
+                stocktaking: true,
+                expiry: true,
+                reorder: false,
+                summary: true
+            },
+            guest: {
+                stocktaking: true,
+                expiry: false,
+                reorder: false,
+                summary: true
+            }
+        };
+        
+        // Role display names
+        const roleNames = {
+            admin: 'مدير (Admin)',
+            worker: 'عامل (Worker)',
+            guest: 'زائر (Guest)'
+        };
+        
+        // Select role from modal
+        function selectRole(role) {
+            selectedRole = role;
+            document.querySelectorAll('.role-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            document.querySelector(`[data-role="${role}"]`).classList.add('selected');
+            document.getElementById('continueBtn').disabled = false;
+        }
+        
+        // Start chat with selected role
+        function startChat() {
+            if (!selectedRole) return;
+            currentRole = selectedRole;
+            
+            document.getElementById('roleModal').classList.add('hidden');
+            document.getElementById('chatInterface').classList.remove('hidden');
+            
+            updateRoleUI();
+            updateToolsUI();
+        }
+        
+        // Show role selection modal
+        function showRoleModal() {
+            document.getElementById('chatInterface').classList.add('hidden');
+            document.getElementById('roleModal').classList.remove('hidden');
+            selectedRole = null;
+            document.querySelectorAll('.role-option').forEach(el => el.classList.remove('selected'));
+            document.getElementById('continueBtn').disabled = true;
+        }
+        
+        // Update role badge in header
+        function updateRoleUI() {
+            const badge = document.getElementById('roleBadge');
+            badge.className = `role-badge ${currentRole}`;
+            document.getElementById('roleName').textContent = roleNames[currentRole];
+        }
+        
+        // Update tools visibility based on role
+        function updateToolsUI() {
+            const permissions = rolePermissions[currentRole];
+            document.querySelectorAll('.tool-card').forEach(card => {
+                const tool = card.dataset.tool;
+                if (permissions[tool]) {
+                    card.classList.remove('restricted');
+                } else {
+                    card.classList.add('restricted');
+                }
+            });
+        }
+        
+        // Check connection
+        async function checkConnection() {
+            try {
+                const response = await fetch(`${API_URL}/`);
+                if (response.ok) {
+                    isConnected = true;
+                    document.getElementById('status').className = 'status-badge status-connected';
+                    document.getElementById('status').innerHTML = '<i class="bi bi-wifi"></i> متصل';
+                }
+            } catch (e) {
+                isConnected = false;
+                document.getElementById('status').className = 'status-badge status-disconnected';
+                document.getElementById('status').innerHTML = '<i class="bi bi-wifi-off"></i> غير متصل';
+            }
+        }
+        
+        checkConnection();
+        setInterval(checkConnection, 10000);
+        
+        function addMessage(content, isUser = false) {
+            const messagesDiv = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+            
+            let formattedContent = content
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/`([^`]+)`/g, '<code>$1</code>')
+                .replace(/\n/g, '<br>');
+            
+            messageDiv.innerHTML = `<div class="message-content">${formattedContent}</div>`;
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        function addTypingIndicator() {
+            const messagesDiv = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.id = 'typing';
+            typingDiv.className = 'message bot';
+            typingDiv.innerHTML = `
+                <div class="message-content">
+                    <div class="typing-indicator">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            `;
+            messagesDiv.appendChild(typingDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        function removeTypingIndicator() {
+            const typing = document.getElementById('typing');
+            if (typing) typing.remove();
+        }
+        
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            if (!isConnected) {
+                addMessage('⚠️ الخادم غير متصل. تأكد من تشغيل الخادم');
+                return;
+            }
+            
+            addMessage(message, true);
+            input.value = '';
+            addTypingIndicator();
+            
+            try {
+                const response = await fetch(`${API_URL}/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message, role: currentRole })
+                });
+                
+                const data = await response.json();
+                removeTypingIndicator();
+                
+                // Check if blocked by guardrails
+                if (data.status === 'blocked_by_guardrails') {
+                    addMessage(data.response);
+                } else {
+                    addMessage(data.response || 'تم الرد بنجاح');
+                }
+                
+            } catch (e) {
+                removeTypingIndicator();
+                addMessage('⚠️ حدث خطأ: ' + e.message);
+            }
+        }
+        
+        async function useTool(toolName) {
+            const permissions = rolePermissions[currentRole];
+            
+            if (!permissions[toolName]) {
+                addMessage(`عذراً، هذه الميزة غير متاحة لدورك كـ "${roleNames[currentRole]}"`);
+                return;
+            }
+            
+            if (!isConnected) {
+                addMessage('⚠️ الخادم غير متصل');
+                return;
+            }
+            
+            let endpoint, requestData;
+            
+            switch(toolName) {
+                case 'stocktaking':
+                    endpoint = '/stocktaking';
+                    requestData = {};
+                    addMessage('🔍 جاري جرد جميع المنتجات...', false);
+                    break;
+                case 'expiry':
+                    endpoint = '/expiry-alert';
+                    requestData = { months: 3 };
+                    addMessage('⏰ جاري فحص المنتجات قريبة الصلاحية...', false);
+                    break;
+                case 'reorder':
+                    endpoint = '/reorder-predictor';
+                    requestData = {};
+                    addMessage('📝 جاري تحليل المنتجات التي تحتاج إعادة طلب...', false);
+                    break;
+                case 'summary':
+                    endpoint = '/tools/inventory';
+                    requestData = { tool_name: 'get_inventory_summary', parameters: {} };
+                    addMessage('📊 جاري جلب ملخص المخزون...', false);
+                    break;
+            }
+            
+            addTypingIndicator();
+            
+            try {
+                const response = await fetch(`${API_URL}${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestData)
+                });
+                
+                const data = await response.json();
+                removeTypingIndicator();
+                
+                // Check for permission errors
+                if (response.status === 403) {
+                    addMessage(`عذراً، هذه الميزة غير متاحة لدورك كـ "${roleNames[currentRole]}"`);
+                    return;
+                }
+                
+                let resultContent = '';
+                
+                if (toolName === 'stocktaking') {
+                    resultContent = `📋 **قائمة المنتجات:**\n\n`;
+                    data.products.forEach((p, i) => {
+                        const stockIcon = p.quantity < p.reorder_level ? '🔴 يحتاج طلب!' : '';
+                        resultContent += `${i + 1}. **${p.product_name}**\n`;
+                        resultContent += `   ├─ الكمية: ${p.quantity} وحدة ${stockIcon}\n`;
+                        resultContent += `   ├─ السعر: $${p.price.toFixed(2)}\n`;
+                        resultContent += `   ├─ الموقع: ${p.location}\n`;
+                        resultContent += `   ├─ التصنيف: ${p.category}\n`;
+                        resultContent += `   └─ الصلاحية: ${p.expiry_date}\n\n`;
+                    });
+                    resultContent += `\n📊 **الإجمالي:** ${data.total_quantity} وحدة | $${data.total_value.toFixed(2)}`;
+                    
+                } else if (toolName === 'expiry') {
+                    resultContent = `⏰ **المنتجات قريبة الانتهاء:**\n\n`;
+                    data.products.forEach((p, i) => {
+                        resultContent += `${i + 1}. **${p.product_name}**\n`;
+                        resultContent += `   ├─ الكمية: ${p.quantity} وحدة\n`;
+                        resultContent += `   └─ الصلاحية: ${p.expiry_date}\n\n`;
+                    });
+                    
+                } else if (toolName === 'reorder') {
+                    resultContent = `📝 **منتجات تحتاج إعادة طلب:**\n\n`;
+                    data.reorder_suggestions?.forEach((r, i) => {
+                        resultContent += `${i + 1}. **${r.product}**\n`;
+                        resultContent += `   ├─ المخزون الحالي: ${r.current_quantity} وحدة\n`;
+                        resultContent += `   ├─ مستوى إعادة الطلب: ${r.reorder_level} وحدة\n`;
+                        resultContent += `   └─ الكمية المقترحة للطلب: ${r.suggested_order_quantity} وحدة ($ ${r.estimated_cost})\n\n`;
+                    });
+                    if (data.total_estimated_cost) {
+                        resultContent += `\n💰 **التكلفة الإجمالية المقدرة:** $${data.total_estimated_cost.toFixed(2)}`;
+                    }
+                    
+                } else if (toolName === 'summary') {
+                    resultContent = `📊 **ملخص المخزون:**\n\n`;
+                    resultContent += `• إجمالي المنتجات: ${data.result.total_products}\n`;
+                    resultContent += `• إجمالي الكمية: ${data.result.total_quantity} وحدة\n`;
+                    resultContent += `• القيمة الإجمالية: $${data.result.total_value.toFixed(2)}\n`;
+                    resultContent += `• منتجات منخفضة المخزون: ${data.result.low_stock_count}`;
+                }
+                
+                addMessage(resultContent);
+                
+            } catch (e) {
+                removeTypingIndicator();
+                addMessage('⚠️ خطأ: ' + e.message);
+            }
+        }
+        
+        function useQuickAction(text) {
+            document.getElementById('messageInput').value = text;
+            sendMessage();
+        }
+        
+        // Enter key to send
+        document.getElementById('messageInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+</html>
