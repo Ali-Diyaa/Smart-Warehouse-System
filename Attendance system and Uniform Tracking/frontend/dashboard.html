@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Warehouse Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        video {
+            width: 100%;
+            max-width: 640px;
+            border-radius: 12px;
+            border: 3px solid #333;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-950 text-white">
+
+    <div class="flex h-screen">
+
+        <!-- Sidebar -->
+        <div class="w-72 bg-gray-900 p-6">
+            <h1 class="text-3xl font-bold mb-10 text-green-500">Smart Warehouse</h1>
+
+            <nav class="space-y-2">
+                <a href="#" onclick="showSection('attendance')"
+                    class="flex items-center gap-3 px-5 py-4 hover:bg-gray-800 rounded-xl text-lg">
+                    <i class="fas fa-camera"></i> تسجيل حضور / خروج
+                </a>
+                <a href="#" onclick="showSection('helmet')"
+                    class="flex items-center gap-3 px-5 py-4 hover:bg-gray-800 rounded-xl text-lg">
+                    <i class="fas fa-hard-hat"></i> تحليل الخوذ (فيديو)
+                </a>
+                <a href="#" onclick="showSection('dashboard')"
+                    class="flex items-center gap-3 px-5 py-4 hover:bg-gray-800 rounded-xl text-lg">
+                    <i class="fas fa-chart-bar"></i> لوحة التحكم
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 p-10 overflow-auto">
+
+            <!-- Attendance Section -->
+            <div id="attendance" class="section">
+                <h2 class="text-4xl font-bold mb-8">تسجيل الحضور والانصراف</h2>
+
+                <div class="flex gap-6 mb-10">
+                    <button onclick="startCamera('in')"
+                        class="bg-green-600 hover:bg-green-700 px-10 py-5 rounded-2xl text-xl font-semibold flex-1">
+                        ✅ تسجيل حضور (IN)
+                    </button>
+                    <button onclick="startCamera('out')"
+                        class="bg-red-600 hover:bg-red-700 px-10 py-5 rounded-2xl text-xl font-semibold flex-1">
+                        ❌ تسجيل انصراف (OUT)
+                    </button>
+                </div>
+
+                <div class="bg-gray-900 p-8 rounded-3xl">
+                    <video id="video" autoplay playsinline class="mx-auto"></video>
+                    <canvas id="canvas" class="hidden"></canvas>
+
+                    <div class="text-center mt-6">
+                        <button id="captureBtn" onclick="captureAndRecognize()"
+                            class="hidden bg-blue-600 hover:bg-blue-700 px-12 py-4 rounded-2xl text-xl font-bold">
+                            📸 التقاط الصورة وتسجيل
+                        </button>
+                    </div>
+                </div>
+
+                <div id="result" class="mt-8 text-2xl font-semibold text-center min-h-[80px]"></div>
+            </div>
+
+            <!-- Helmet Section -->
+            <div id="helmet" class="section hidden">
+                <h2 class="text-4xl font-bold mb-8">تحليل ارتداء الخوذ</h2>
+
+                <div class="bg-gray-900 p-10 rounded-3xl">
+                    <input type="file" id="videoFile" accept="video/*" class="block w-full text-lg mb-6">
+                    <button onclick="uploadVideo()"
+                        class="bg-indigo-600 hover:bg-indigo-700 px-12 py-5 rounded-2xl text-xl font-bold">
+                        🚀 رفع الفيديو وتحليله
+                    </button>
+                </div>
+
+                <div id="progress" class="hidden mt-8">
+                    <p class="text-center mb-2">جاري التحليل...</p>
+                    <div class="w-full bg-gray-700 h-3 rounded-full overflow-hidden">
+                        <div id="progressBar" class="bg-indigo-500 h-3 rounded-full w-0 transition-all duration-300">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="helmetResult" class="mt-10"></div>
+            </div>
+
+            <!-- Dashboard Summary -->
+            <div id="dashboard" class="section hidden">
+                <h2 class="text-4xl font-bold mb-8">لوحة التحكم</h2>
+                <p class="text-gray-400">سيتم إضافة الإحصائيات هنا قريباً...</p>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let currentAction = 'in';
+        let stream = null;
+
+        function showSection(section) {
+            document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(section).classList.remove('hidden');
+        }
+
+        async function startCamera(action) {
+            currentAction = action;
+            const video = document.getElementById('video');
+            const captureBtn = document.getElementById('captureBtn');
+
+            video.classList.remove('hidden');
+            captureBtn.classList.remove('hidden');
+
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                video.srcObject = stream;
+            } catch (err) {
+                alert("لا يمكن فتح الكاميرا: " + err.message);
+            }
+        }
+
+        async function captureAndRecognize() {
+            const video = document.getElementById('video');
+            const canvas = document.getElementById('canvas');
+            const resultDiv = document.getElementById('result');
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+
+            canvas.toBlob(async (blob) => {
+                const formData = new FormData();
+                formData.append('file', blob, 'capture.jpg');
+                formData.append('action', currentAction);
+
+                resultDiv.innerHTML = `<p class="text-yellow-400">جاري التعرف على الوجه...</p>`;
+
+                try {
+                    const res = await fetch('http://localhost:8000/attendance/recognize', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const data = await res.json();
+
+                    if (data.status === 'success') {
+                        resultDiv.innerHTML = `✅ مرحباً ${data.name}!<br>
+                               <span class="text-green-400">تم تسجيل ${currentAction === 'in' ? 'الحضور' : 'الانصراف'}</span>`;
+                    } else {
+                        resultDiv.innerHTML = `❌ ${data.message || 'الشخص غير معروف'}`;
+                    }
+                } catch (err) {
+                    resultDiv.innerHTML = `❌ خطأ في الاتصال بالسيرفر<br>تأكدي أن الـ API شغال`;
+                    console.error(err);
+                }
+            });
+        }
+
+        // Helmet Video Upload
+        async function uploadVideo() {
+            const fileInput = document.getElementById('videoFile');
+            if (!fileInput.files[0]) {
+                alert("يرجى اختيار فيديو أولاً");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('video', fileInput.files[0]);
+            formData.append('conf_threshold', '0.4');
+            formData.append('sample_every', '1');
+
+            document.getElementById('progress').classList.remove('hidden');
+            document.getElementById('progressBar').style.width = '0%';
+
+            try {
+                const res = await fetch('http://localhost:8000/detect/helmet', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await res.json();
+
+                document.getElementById('helmetResult').innerHTML = `
+      <div class="bg-gray-900 p-8 rounded-3xl">
+        <h3 class="text-2xl font-bold mb-6">نتيجة التحليل</h3>
+        <p>📹 الفيديو: ${data.video_filename}</p>
+        <p>👥 عدد الأشخاص: <strong>${data.total_persons}</strong></p>
+        <p>⛑️ عدد الخوذ: <strong>${data.total_helmets}</strong></p>
+        <p>🚫 المخالفات: <strong class="text-red-400">${data.total_violations}</strong></p>
+        <p>✅ نسبة الالتزام: <strong class="text-green-400">${data.compliance_rate}%</strong></p>
+        <p>الحالة: <strong class="${data.overall_status === 'SAFE' ? 'text-green-400' : 'text-red-400'}">
+          ${data.overall_status}
+        </strong></p>
+        ${data.output_video_path ?
+                        `<a href="http://localhost:8000/${data.output_video_path}" target="_blank" 
+             class="text-blue-400 underline mt-4 inline-block">شاهد الفيديو المُعلّم</a>` : ''}
+      </div>
+    `;
+            } catch (err) {
+                alert("خطأ أثناء رفع الفيديو: " + err.message);
+            } finally {
+                document.getElementById('progress').classList.add('hidden');
+            }
+        }
+
+        // Stop camera when leaving the page
+        window.addEventListener('beforeunload', () => {
+            if (stream) stream.getTracks().forEach(track => track.stop());
+        });
+    </script>
+
+</body>
+
+</html>
