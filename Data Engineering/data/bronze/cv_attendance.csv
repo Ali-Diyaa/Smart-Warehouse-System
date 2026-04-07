@@ -1,0 +1,11 @@
+emp_name,timestamps,action,ingestion_date,source
+tasneem,3/28/2026 18:15,in,2026-04-06 09:16:13.871188,cv_attendance
+tasneem,3/28/2026 18:15,in,2026-04-06 09:16:13.871188,cv_attendance
+tasneem,3/28/2026 13:10,in,2026-04-06 09:16:13.871188,cv_attendance
+tasneem,3/28/2026 17:45,in,2026-04-06 09:16:13.871188,cv_attendance
+engy,3/28/2026 9:00,in,2026-04-06 09:16:13.871188,cv_attendance
+engy,3/28/2026 14:20,out,2026-04-06 09:16:13.871188,cv_attendance
+engy, 3/28/2026 15:00,in,2026-04-06 09:16:13.871188,cv_attendance
+engy,3/28/2026 18:10,out,2026-04-06 09:16:13.871188,cv_attendance
+unknown,3/28/2026 7:50,in,2026-04-06 09:16:13.871188,cv_attendance
+unknown,3/28/2026 11:40,out,2026-04-06 09:16:13.871188,cv_attendance
